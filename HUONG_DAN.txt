@@ -1,0 +1,69 @@
+HƯỚNG DẪN CHẠY THỰC NGHIỆM BẰNG PYTHON THÔNG THƯỜNG
+Tiểu luận: Ứng dụng học máy trong phát hiện văn bản do AI tạo ra – Nguyễn Trọng Khôi (4651130059)
+==========================================================================================
+
+THƯ MỤC NÀY GỒM
+  common.py            Hàm dùng chung: làm sạch dữ liệu, tiền xử lý, TF-IDF, 5 mô hình, chỉ số đánh giá, tấn công
+  prepare.py           Bước 0: đọc dữ liệu Kaggle, làm sạch, thống kê, chia tập          (mục 6.2)
+  exp1.py              Thực nghiệm 1: so sánh 5 mô hình                                    (mục 6.4)
+  exp2.py              Thực nghiệm 2: đề bài mới, mô hình sinh mới                          (mục 6.5)
+  exp3.py, exp3b.py    Thực nghiệm 3: tấn công làm giả và phòng thủ                         (mục 6.6)
+  exp4.py              Thực nghiệm 4: nhân hóa bằng LLM khác (dùng claude_texts_en.json)   (mục 6.7)
+  exp5.py              Thực nghiệm phụ: ảnh hưởng của độ dài văn bản                        (Hình 6.13)
+  figures.py           Vẽ các hình của mục 6
+  run_all.py           Chạy tất cả các bước trên theo thứ tự
+  du_doan.py           Kiểm tra một đoạn văn bất kỳ                                         (mục 6.8)
+  data/                Đặt tệp dữ liệu tải từ Kaggle vào đây
+  vi_du/               3 văn bản mẫu để thử du_doan.py (bài ChatGPT, bài đã nhân hóa, bài học sinh)
+  results/, figs/      Được tạo tự động khi chạy: kết quả (.json) và hình (.png)
+
+
+BƯỚC 1 – CÀI PYTHON
+  - Tải Python 3.10 trở lên tại https://www.python.org/downloads/
+  - Khi cài trên Windows, NHỚ TÍCH ô "Add python.exe to PATH".
+  - Kiểm tra: mở Command Prompt (hoặc Terminal) và gõ:   python --version
+    (Nếu Windows báo không nhận lệnh "python", dùng "py" thay cho "python" ở mọi lệnh bên dưới.
+     Trên macOS/Linux dùng "python3".)
+
+BƯỚC 2 – MỞ CỬA SỔ DÒNG LỆNH TẠI THƯ MỤC NÀY
+  - Cách 1 (VS Code): File → Open Folder… → chọn thư mục phat_hien_van_ban_AI → Terminal → New Terminal.
+    LƯU Ý: đừng bấm F5 hay nút Run/Debug – VS Code có thể gọi nhầm trình gỡ lỗi Java
+    ("Cannot find a class with the main method"). Hãy gõ lệnh trong Terminal như bên dưới.
+  - Cách 2 (Windows): mở thư mục trong File Explorer, gõ "cmd" vào thanh địa chỉ rồi Enter.
+
+BƯỚC 3 – CÀI THƯ VIỆN (chỉ làm một lần)
+      python -m pip install -r requirements.txt
+
+BƯỚC 4 – TẢI DỮ LIỆU TỪ KAGGLE
+  1. Mở https://www.kaggle.com/datasets/thedrcat/daigt-v2-train-dataset
+  2. Đăng nhập Kaggle (tạo tài khoản miễn phí nếu chưa có).
+  3. Bấm nút "Download" → nhận được một tệp nén (thường tên là archive.zip).
+  4. Giải nén, lấy tệp  train_v2_drcat_02.csv  (khoảng 100 MB, 44.868 bài luận)
+     và chép vào thư mục  data/  →  phat_hien_van_ban_AI/data/train_v2_drcat_02.csv
+     (Để nguyên trong thư mục con sau khi giải nén cũng được, chương trình tự tìm trong data/.)
+
+BƯỚC 5 – CHẠY
+  (Windows PowerShell, nếu dùng bản mã cũ: gõ  $env:PYTHONUTF8=1  trước khi chạy)
+      python run_all.py            chạy đầy đủ như trong tiểu luận (khoảng 45–70 phút, tùy máy)
+      python run_all.py --nhanh    chạy thử nhanh (khoảng 15–25 phút; Thực nghiệm 1 chỉ lặp 1 lần chia dữ liệu)
+  Có thể chạy từng bước riêng, nhưng phải chạy prepare.py trước:
+      python prepare.py
+      python exp1.py      (tương tự với exp2.py … exp5.py, rồi figures.py)
+
+BƯỚC 6 – XEM KẾT QUẢ
+  - Kết quả in trực tiếp trên màn hình và được lưu trong results/ (exp1.json … exp5.json, data_stats.json).
+  - Các hình của mục 6 nằm trong figs/ (p_e1_bar.png, p_e1_roc.png, p_e2.png, …).
+  - Thử bộ phát hiện với một đoạn văn tiếng Anh bất kỳ:
+      python du_doan.py "Technology has revolutionized the way humans interact and live..."
+      python du_doan.py bai_luan.txt
+      python du_doan.py vi_du\bai_chatgpt.txt      (99,47% -> AI)
+      python du_doan.py vi_du\bai_nhan_hoa.txt     (3,79% -> Người viết)
+      python du_doan.py vi_du\bai_hoc_sinh.txt     (0,65% -> Người viết)
+
+GHI CHÚ
+  - Các số liệu trong tiểu luận có được từ lần chạy đầy đủ (python run_all.py) với random_state = 42.
+    Naïve Bayes, Logistic Regression và SVM cho kết quả giống hệt trên mọi máy. Random Forest và MLP có thể
+    lệch rất nhẹ (thường ở chữ số thập phân thứ hai) nếu phiên bản scikit-learn hoặc NumPy khác.
+  - Máy cần khoảng 4 GB RAM trống. Thực nghiệm 1 chậm nhất vì MLP (mạng nơ-ron) huấn luyện khoảng 5 phút mỗi lần.
+  - Lỗi "Không tìm thấy data/train_v2_drcat_02.csv": kiểm tra lại Bước 4.
+  - Lỗi "No module named …": chạy lại Bước 3.
